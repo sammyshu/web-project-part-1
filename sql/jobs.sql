@@ -1,3 +1,5 @@
+CREATE DATABASE IF NOT EXISTS matchfit;
+USE matchfit;
 
 DROP TABLE IF EXISTS jobs;
 
