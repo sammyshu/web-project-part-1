@@ -1,6 +1,49 @@
+<?php
+
+require_once __DIR__ . '/settings.php';
+
+function h($val)
+{
+    /*Just helps shorten output validation*/
+    return htmlspecialchars($val, ENT_QUOTES, 'UTF-8');
+}
+
+$members = array();
+$db_error = '';
+
+try {
+    $conn = mysqli_connect($db_host, $db_user, $db_pwd, $db_name);
+    if (!$conn) {
+        $db_error = 'Could not reach the database. Please check that MySQL/MariaDB is running.';
+        $db_errors[] = "Database connection failed in " . __FILE__ . ": " . mysqli_connect_error();
+    } else {
+        $contributions_exists = mysqli_query($conn, "SHOW TABLES LIKE 'contributions'");
+        if (!$contributions_exists || mysqli_num_rows($contributions_exists) === 0) {
+            mysqli_free_result($contributions_exists);
+            execute_sql_file('/sql/about.sql', __FILE__);
 
 
-
+        } elseif ($contributions_exists) {
+            mysqli_free_result($contributions_exists);
+        }
+        $result = mysqli_query($conn, 'SELECT name, student_id, role, contributions_part1, contributions_part2, quote_ar, quote_en
+                                       FROM contributions ORDER BY member_id');
+        if ($result === false) {
+            $db_error = 'Could not read the contributions table. Try importing sql/about.sql.';
+            $db_errors[] = mysqli_error($conn);
+        } else {
+            while ($row = mysqli_fetch_assoc($result)) {
+                $members[] = $row;
+            }
+            mysqli_free_result($result);
+        }
+        mysqli_close($conn);
+    }
+} catch (mysqli_sql_exception $e) {
+    $db_error = 'Mysqli exception occurred.';
+    $db_errors[] = "Mysqli exception in " . __FILE__ . ": " .  $e->getMessage();
+}
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -77,53 +120,26 @@
             <!-- Member Contributions and Quotes (All Arabic) -->
             <section aria-labelledby="members-heading">
                 <h2 id="members-heading">Contributions</h2>
-                <?php if ($members): ?>
-             <!-- TODO: Loop through the members and display their contributions -->
-                <?php else: ?> <!-- Fall back -->
-
-
-                <dl>
-                    <!-- Mayasa -->
-                    <dt>Mayasa <span class="student-id">ID: 106242824</span></dt>
-                    <dd>Built and styled the Apply page (apply.html), focusing on form layout, accessibility, and responsive design.</dd>
-                    <dd>
-                        <blockquote>
-                            <p lang="ar">العمل الجماعي هو مفتاح النجاح</p>
-                            <p>"Teamwork is the key to success" (English Translation)</p>
-                        </blockquote>
-                    </dd>
-
-                    <!-- Sammy -->
-                    <dt>Sammy <span class="student-id">ID: 106687632</span></dt>
-                    <dd>Designed and built the Home page (index.html), established page design, maintained the Jira project, and led other members to assure quality.</dd>
-                    <dd>
-                        <blockquote>
-                            <p lang="ar">اليد الواحدة لا تصفق</p>
-                            <p>"One hand doesn't clap" (English Translation)</p>
-                        </blockquote>
-                    </dd>
-
-                    <!-- Ziad -->
-                    <dt>Ziad <span class="student-id">ID: 106218139</span></dt>
-                    <dd>Developed the About page (about.html), compiled the team's information, and ensured semantic HTML structure.</dd>
-                    <dd>
-                        <blockquote>
-                            <p lang="ar">التكنولوجيا تربطنا جميعاً</p>
-                            <p>"Technology connects us all" (English Translation)</p>
-                        </blockquote>
-                    </dd>
-
-                    <!-- Adam -->
-                    <dt>Adam <span class="student-id">ID: 106197830</span></dt>
-                    <dd>Built the Jobs page (jobs.html), structuring the job listings and ensuring a seamless user experience.</dd>
-                    <dd>
-                        <blockquote>
-                            <p lang="ar">البرمجة تبني المستقبل</p>
-                            <p>"Programming builds the future" (English Translation)</p>
-                        </blockquote>
-                    </dd>
-                </dl>
-<?php endif; ?>
+                <?php if ($db_error !== ''): ?>
+                    <p class="error" role="alert"><?= h($db_error) ?></p>
+                <?php elseif (empty($members)): ?>
+                    <p>No member contributions have been recorded yet.</p>
+                <?php else: ?>
+                    <dl>
+                        <?php foreach ($members as $member): ?>
+                            <dt><?= h($member['name']) ?> <span class="student-id">ID: <?= h($member['student_id']) ?></span></dt>
+                            <dd><?= h($member['role']) ?></dd>
+                            <dd><strong>Part 1:</strong> <?= h($member['contributions_part1']) ?></dd>
+                            <dd><strong>Part 2:</strong> <?= h($member['contributions_part2']) ?></dd>
+                            <dd>
+                                <blockquote>
+                                    <p lang="ar" dir="rtl"><?= h($member['quote_ar']) ?></p>
+                                    <p>"<?= h($member['quote_en']) ?>" (English Translation)</p>
+                                </blockquote>
+                            </dd>
+                        <?php endforeach; ?>
+                    </dl>
+                <?php endif; ?>
             </section>
             <section aria-labelledby="table-heading"> 
                 <h2 id="table-heading">Fun Facts</h2>
