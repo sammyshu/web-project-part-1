@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Apply online for a role at MatchFit Sports &amp; Fitness Network.">
-  <meta name="author" content="Group 7 - COS10026">
+  <meta name="author" content="Mayassa baloch - Group 7">
   <title>Apply | MatchFit Sports</title>
   
   <link rel="stylesheet" href="styles/style.css">
@@ -47,7 +47,7 @@
         <h1 id="apply-heading">Apply to join MatchFit</h1>
         <p>Use this form to apply for any current vacancy. Your reference number is
            shown on each job advertisement &mdash; you can find it on our
-           <a href="jobs.html">Jobs page</a>.</p>
+           <a href="jobs.php">Jobs page</a>.</p>
         <p class="required-note">
           Fields marked <span class="required" aria-hidden="true">*</span> are required.
         </p>
@@ -155,9 +155,15 @@
             <button type="submit" class="btn btn-primary">Submit application</button>
           </div>
         </form>
+         <div class="form-innovation" style="margin-top: 2rem; padding: 1.5rem; background-color: var(--hover-color); border-radius: 12px; display: flex; align-items: center; gap: 1rem; border: 1px dashed var(--logo-blue);">
+            <div style="font-size: 2rem;">🚀</div>
+            <div>
+                <h3 style="margin: 0; color: var(--logo-blue); font-size: 1.1rem;">Ready to submit?</h3>
+                <p style="margin: 0; font-size: 0.9rem; color: var(--dark-text);">Your application will be securely reviewed by our HR team. You will receive an automated EOI reference number immediately after submission.</p>
+            </div>
+        </div>
       </section>
-
-      <section class="next-steps" aria-labelledby="next-heading">
+<section class="next-steps" aria-labelledby="next-heading">
         <h2 id="next-heading">What happens next</h2>
         <ol>
           <li>We acknowledge your application within two business days.</li>

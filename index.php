@@ -95,7 +95,7 @@
         <div class = "container">
         <div class="hero-section">
             <h1 class = "hero-title" >MatchFit Sports</h1>
-            <h2 style="font-size: 2em; color:blue; font-style:italic">Gear Up. Go Beyond.</h2>
+            <h2 style="font-size: 2em; color: white; font-style:italic">Gear Up. Go Beyond.</h2>
             <p id="description-paragraph" style="color:white;">MatchFit Sports is Australia's premier community sports organization, 
                 developing club membership systems, event registration platforms,
                 and fitness tracking apps, for members, coaches, and clubs to stay 
