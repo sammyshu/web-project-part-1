@@ -2,6 +2,10 @@
 
 require_once __DIR__ . '/settings.php';
 
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
 function h($val)
 {
     /*Just helps shorten output validation*/
@@ -50,7 +54,7 @@ try {
     <meta charset="UTF-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
     <meta name="description" content="Meet the team behind the MatchFit website"/>
-    <meta name="author" content="Group 7"/>
+    <meta name="author" content="Sammy Alabsi (106687632), Mayassa Baloch (106242824), Group 7"/>
     <link rel="stylesheet" href="styles/style.css">
     <title>About Us | MatchFit Sports</title>
 
@@ -156,7 +160,7 @@ try {
                     </thead>
                     <tbody>
                         <tr>
-                            <th scope="row">Mayasa</th>
+                            <th scope="row">Mayassa Baloch</th>
                             <td>Tennis</td>
                             <td>Web Developer</td>
                             <td>Tea</td>

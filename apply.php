@@ -1,41 +1,34 @@
+<?php
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
+/* Prefills the job reference from the jobs page Apply button to avoid the adjacent redundant links accessibility alerts */
+$job_ref = isset($_GET['ref']) && preg_match('/^[A-Za-z0-9]{5}$/', $_GET['ref']) ? $_GET['ref'] : '';
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Apply online for a role at MatchFit Sports &amp; Fitness Network.">
-  <meta name="author" content="Mayassa baloch - Group 7">
+  <meta name="author" content="Mayassa Baloch (106242824), Group 7">
   <title>Apply | MatchFit Sports</title>
   
   <link rel="stylesheet" href="styles/style.css">
 
   <!-- Embedded CSS -->
   <style>
-    .skip-link {
-      position: absolute;
-      left: -10000px;
-      top: auto;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
+    .apply-form {
+      align-items: start;
     }
-    .skip-link:focus {
-      position: static;
-      width: auto;
-      height: auto;
-      background-color: #4231FF;
-      color: white;
-      padding: 10px;
-      text-decoration: none;
-      font-weight: bold;
-      display: block;
-      text-align: center;
+    .form-innovation {
+      flex-wrap: wrap;
     }
   </style>
 </head>
 
 <body>
-  <a class="skip-link" href="#main-content">Skip to main content</a>
 
 <?php include __DIR__ . '/header.inc'; ?>
 
@@ -68,7 +61,7 @@
 
           <div class="form-field">
             <label for="job-ref">Job reference number <span class="required">*</span></label>
-            <input type="text" id="job-ref" name="job_ref"  maxlength="5" placeholder="e.g. MF204" autocomplete="off">
+            <input type="text" id="job-ref" name="job_ref" value="<?= htmlspecialchars($job_ref, ENT_QUOTES, 'UTF-8') ?>" maxlength="5" placeholder="e.g. MF204" autocomplete="off">
           </div>
 
           <div class="form-field">

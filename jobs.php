@@ -73,13 +73,13 @@ try {
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Careers at MatchFit: current vacancies for a Front-End Developer and a UX/UI Designer.">
   <meta name="keywords" content="MatchFit, jobs, careers, web developer, UX designer, sports, fitness">
-  <meta name="author" content="Adam Sadfi, Group G07">
+  <meta name="author" content="Adam Sadfi (106197830), Group 7">
   <link rel="stylesheet" href="styles/style.css">
   <title>Jobs | MatchFit Sports</title>
   <style>
 /* ===== MATCHFIT JOBS PAGE ===== */
 
-main#main {
+main#main-content {
     max-width: 1100px;
     margin: 0 auto;
     padding: 2rem;
@@ -103,7 +103,7 @@ main#main {
 }
 
 .banner p {
-    color: #e3ebfa;
+    color: #ffffff;
     font-size: 1.2rem;
     margin: 0;
 }
@@ -121,7 +121,7 @@ main#main {
 }
 
 /* Section titles scoped to main */
-main#main h2 {
+main#main-content h2 {
     color: #2818c7;
     font-size: 2rem;
     margin-top: 2.5rem;
@@ -163,9 +163,8 @@ main#main h2 {
 }
 
 .jobs-search input[type="search"]:focus {
-    outline: none;
     border-color: #4231ff;
-    box-shadow: 0 0 0 3px rgba(66, 49, 255, 0.2);
+    box-shadow: 0 0 0 3px rgba(66, 49, 255, 0.45);
 }
 
 .jobs-search button {
@@ -251,7 +250,8 @@ article.job li {
 }
 
 .ref-number {
-    color: #ff6b35;
+    /* Darkened from #ff6b35, which was 2.83:1 on white */
+    color: #C2410C;
     font-weight: bold;
     font-size: 20px;
 }
@@ -297,13 +297,14 @@ article.job a[href*="apply"]:hover {
     transform: scale(1.05);
 }
 
-main#main strong {
+main#main-content strong {
     color: #2818c7;
 }
 
+/* Was #ff6b35, changed for better acesibiltiy */
 a:focus,
 button:focus {
-    outline: 3px solid #ff6b35;
+    outline: 3px solid #000000;
     outline-offset: 3px;
 }
 
@@ -347,7 +348,7 @@ aside#jobs-aside li {
 }
 
 @media (max-width: 768px) {
-    main#main {
+    main#main-content {
         padding: 20px;
     }
 
@@ -367,13 +368,25 @@ aside#jobs-aside li {
         font-size: 24px;
     }
 }
+
+@media (prefers-reduced-motion: reduce) {
+    article.job,
+    article.job a[href*="apply"] {
+        transition: none;
+    }
+
+    article.job:hover,
+    article.job a[href*="apply"]:hover {
+        transform: none;
+    }
+}
   </style>
 </head>
 <body>
 
 <?php require_once __DIR__ . '/header.inc'; ?>
 
-  <main id="main">
+  <main id="main-content">
     <section class="banner" aria-labelledby="careers">
       <h1 id="careers">Careers at MatchFit</h1>
       <p>Help us build the websites and apps that keep community sport moving.</p>
@@ -396,7 +409,7 @@ aside#jobs-aside li {
         <section id="vacancies" aria-labelledby="vacancies-header">
           <h2 id="vacancies-header">Current vacancies</h2>
 
-          <form class="jobs-search" action="jobs.php" method="get" role="search">
+          <form class="jobs-search" action="jobs.php" method="get" role="search" aria-label="Search vacancies">
             <label for="job-search" class="for-screenreader">Search jobs</label>
             <input
               type="search"
@@ -459,7 +472,8 @@ aside#jobs-aside li {
                     <?= render_job_list($row['preferable_requirements']) ?>
                   </ul>
 
-                  <p><a class="button" href="apply.php">Apply for <?= h($row['job_reference']) ?></a></p>
+                 /* Prefills the job reference from the jobs page Apply button to avoid the adjacent redundant links accessibility alerts */
+                  <p><a class="button" href="apply.php?ref=<?= urlencode($row['job_reference']) ?>">Apply for <?= h($row['job_reference']) ?></a></p>
                 </article>
               <?php endforeach; ?>
             <?php endif; ?>

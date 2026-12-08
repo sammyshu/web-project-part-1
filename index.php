@@ -1,4 +1,8 @@
-
+<?php
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+?>
 <!DOCTYPE html>
 <!-- 
      index.php (home page)
@@ -11,7 +15,7 @@
     <head>
         <meta charset="UTF-8"/>
         <meta name = "description" content="Sports & Fitness Main Page">
-        <meta name="author" content="Group 7"/>
+        <meta name="author" content="Sammy Alabsi (106687632), Group 7"/>
         <link rel="stylesheet" href="styles/style.css">
         <meta name="viewport" content="width=device-width, initial-scale=1.0"> 
         <style>
@@ -77,6 +81,18 @@
                 margin: 0 auto;
 
             }
+
+            /* change call to action, it was colors hindering accessibility */
+            .hero-call-to-action a {
+                display: inline-block;
+                background: #ffffff;
+                color: var(--logo-blue);
+                padding: 0.8rem 1.6rem;
+                border-radius: 999px;
+                font-weight: 700;
+                text-decoration: none;
+            }
+
             .subtitle{
                 background: linear-gradient(180deg, black, 70%,#4231ff); 
                 -webkit-background-clip: text;
@@ -91,7 +107,7 @@
     </head>
     <body>
     <?php require_once __DIR__ . '/header.inc'; ?>
-        <main>
+        <main id="main-content">
         <div class = "container">
         <div class="hero-section">
             <h1 class = "hero-title" >MatchFit Sports</h1>
@@ -101,7 +117,7 @@
                 and fitness tracking apps, for members, coaches, and clubs to stay 
                 integrated with the technological world.</p>
                 
-                <a href="apply.php">Apply for a job</a>
+                <p class="hero-call-to-action"><a href="apply.php">Apply for a job</a></p>
 
         </div>
         

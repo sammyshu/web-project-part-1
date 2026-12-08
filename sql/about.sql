@@ -19,7 +19,7 @@ INSERT INTO contributions
     (name, student_id, role, contributions_part1, contributions_part2, quote_ar, quote_en)
 VALUES
 (
-    'Mayasa',
+    'Mayassa Baloch',
     '106242824',
     'Apply page and EOI submission',
     'Built and styled the Apply page (apply.html), focusing on form layout, accessibility, and responsive design.',

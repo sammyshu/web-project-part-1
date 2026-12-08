@@ -199,20 +199,24 @@ else
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="Manage page for MatchFit Sports Expressions of Interest" />
+    <meta name="author" content="Sammy Alabsi (106687632), Group 7" />
     <link rel="stylesheet" href="styles/style.css">
     <title>Manage expressions of interest | MatchFit Sports</title>
 
     <style>
+    .signed-in {
+        color: #555555;
+    }
     </style>
 </head>
 
 <body>
 
     <?php require_once __DIR__ . '/header.inc'; ?>
-    <main>
+    <main id="main-content">
         <div class="container">
-            <h1>Manage expressions of interest</h1>
-            <p>Signed in as <?= h($_SESSION['user']) ?>.
+            <h1 style="margin-top: 0;">Manage expressions of interest</h1>
+            <p class="signed-in">Signed in as <?= h($_SESSION['user']) ?>.
                 <a href="logout.php">Sign out</a>
             </p>
 

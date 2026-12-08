@@ -1,5 +1,5 @@
-<nav class="navbar">
-    <img src="images/logo.png" alt="logo" width="100">
+<nav class="navbar" aria-label="main-navigation">
+    <img src="images/logo.png" alt="MatchFit Sports logo" width="100">
 <?php
 
 $this_page = basename($_SERVER['SCRIPT_NAME']);
@@ -24,11 +24,11 @@ foreach ($nav_links as $file => $label) {
     }
 }
 ?>
-    <form class="searchbar" action="jobs.php" method="get">
+    <form class="searchbar" action="jobs.php" method="get" role="search" aria-label="Site search">
         <!--The label is for screenreaders only because the background image (a search icon) and placeholder text already indicate the purpose of the field.-->
         <label for="search" class="for-screenreader">Search bar</label>
         <input type="text" id="search" name="search" placeholder="Search for something..." />
         <label for="go" class="for-screenreader">Submit Search</label>
-        <input type="submit" id ="go" value="Go"/>
+        <input type="submit" id="go" value="Go"/>
     </form>
 </nav>

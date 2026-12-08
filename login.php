@@ -48,21 +48,26 @@ if (isset($_POST['username'])) {
     <meta charset="UTF-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
     <meta name="description" content="Manager sign in for MatchFit Sports"/>
+    <meta name="author" content="Sammy Alabsi (106687632), Group 7"/>
     <link rel="stylesheet" href="styles/style.css">
     <title>Manager Login | MatchFit Sports</title>
     <style>
+    .login-form {
+        max-width: 520px;
+        margin: 0 auto;
+    }
     </style>
 </head>
 <body>
 <?php require_once __DIR__ . '/header.inc'; ?>
-    <main>
+    <main id="main-content">
         <div class="container">
             <section aria-labelledby="form-heading">
                 <h1 id="form-heading">Manager sign in</h1>
                 <?php if ($error !== ''): ?>
                     <p class="error" role="alert"><?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8') ?></p>
                 <?php endif; ?>
-                <form class = "apply-form" method="post" action="login.php">
+                <form class = "apply-form login-form" method="post" action="login.php">
                     <div class = "form-field">
                         <label for="username">Username</label>
                         <input type="text" id="username" name="username" value="<?= htmlspecialchars($username, ENT_QUOTES, 'UTF-8') ?>" required autocomplete="username">
