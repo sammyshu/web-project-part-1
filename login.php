@@ -4,6 +4,24 @@ session_start();
 
 require_once 'settings.php';
 
+/* make sure users always executed (failed on the presetnation) */
+try {
+    $conn = mysqli_connect($db_host, $db_user, $db_pwd, $db_name);
+
+    $has_users = mysqli_query($conn, "SHOW TABLES LIKE 'users'");
+    $needs_setup = $has_users && mysqli_num_rows($has_users) === 0;
+    if ($has_users) {
+        mysqli_free_result($has_users);
+    }
+    mysqli_close($conn);
+
+    if ($needs_setup) {
+        execute_sql_file('/sql/users.sql', __FILE__);
+    }
+} catch (mysqli_sql_exception $e) {
+    $db_errors[] = $e->getMessage();
+}
+
 if (isset($_SESSION['login'])) {
     if ($_SESSION['login'] === 'manager')
     {

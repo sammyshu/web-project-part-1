@@ -82,6 +82,45 @@ if (session_status() === PHP_SESSION_NONE) {
 
             }
 
+            .testimonial {
+                box-sizing: border-box;
+                display: flex;
+                flex-wrap: wrap;
+                gap: 2rem;
+                align-items: center;
+                max-width: 1100px;
+                margin: 2.5rem auto 0;
+                padding: 1.5rem;
+                background-color: #ffffff;
+                border-radius: 32px;
+                box-shadow: 0 0.5vw 1vw #4231ff40;
+            }
+
+            .testimonial img {
+                width: 320px;
+                max-width: 100%;
+                height: auto;
+                border-radius: 24px;
+                flex-shrink: 0;
+            }
+
+            .testimonial blockquote {
+                flex: 1;
+                min-width: 260px;
+                margin: 0;
+                border-left: none;
+                padding: 0;
+                font-size: 1.1rem;
+                line-height: 1.6;
+            }
+
+            .testimonial figcaption {
+                flex-basis: 100%;
+                margin-top: 0.5rem;
+                font-weight: bold;
+                color: var(--logo-blue);
+            }
+
             /* change call to action, it was colors hindering accessibility */
             .hero-call-to-action a {
                 display: inline-block;
@@ -136,6 +175,15 @@ if (session_status() === PHP_SESSION_NONE) {
                 <p>FiTrack helps members and coaches monitor workouts, track fitness goals, and view progress through easy-to-read dashboards.</p>
             </div>
         </div>
+
+        <h2 class = "subtitle">What our clients say:</h2>
+        <figure class = "testimonial">
+            <img src="images/testimonial-coach.jpg" alt="A club coach checking FiTrack on a laptop during a training session" width="1200" height="801">
+            <blockquote>
+                <p>FiTrack gave our coaches one place for training plans and progress. Our members actually look at it, and I stopped chasing paper sign-up sheets a year ago.</p>
+            </blockquote>
+            <figcaption>Pavel D., Community Club Coach (not a real testimonial)</figcaption>
+        </figure>
 
         <h2 class = "subtitle">Open Roles:</h2>
         <div class="table-scroll"> <!-- for small screens/mobile compatibility -->
