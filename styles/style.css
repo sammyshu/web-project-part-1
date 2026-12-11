@@ -131,7 +131,8 @@ body {
 }
 
 .apply-intro {
-  background: linear-gradient(135deg, #7B6DFF, #1A0F9E);
+  /* Darkened (used to be#7B6DFF), the light text on this panel didn't have enough contrast accoridng to acessibility checks */
+  background: linear-gradient(135deg, #5142E0, #1A0F9E);
   color: white;
   padding: 4rem 2rem;
   border-radius: 24px;
@@ -242,6 +243,7 @@ body {
 }
 
 .btn-primary {
+  display: inline-block;
   background-color: var(--logo-blue);
   color: white;
   border: none;
@@ -249,6 +251,7 @@ body {
   border-radius: 30px;
   font-size: 1rem;
   font-weight: 600;
+  text-decoration: none;
   cursor: pointer;
   transition: 0.3s;
 }
@@ -403,6 +406,33 @@ border-radius: 2em;
     border: 0;
 }
 
+
+.skip-link {
+  position: absolute;
+  left: -9999px; /* Skip link is offscreen until someone tab selects it */
+  top: 0;
+  padding: 0.75rem 1.25rem;
+  background-color: var(--logo-blue);
+  color: #ffffff;
+  font-weight: bold;
+  text-decoration: none;
+  border-radius: 0 0 1rem 0;
+  z-index: 10;
+}
+
+.skip-link:focus {
+  left: 0;
+}
+
+/* focus-visible only visible when people are tabbing around the website (for accessibility)*/
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid #000000;
+  outline-offset: 2px;
+}
 
 .navbar .searchbar input#go:hover{
   background-color:#3326be;

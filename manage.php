@@ -10,16 +10,49 @@ if (!isset($_SESSION['login']) || $_SESSION['login'] != 'manager' || $_SESSION['
     exit;
 }
 
+if (empty($_SESSION['csrf']))
+{
+    $_SESSION['csrf'] = bin2hex(random_bytes(32));
+}
+$csrf = $_SESSION['csrf'];
+
 function h($val)
 {
     /*Just helps shorten output validation*/
     return htmlspecialchars($val, ENT_QUOTES, 'UTF-8');
 }
 
+try
+{
+    $setup_conn = mysqli_connect($db_host, $db_user, $db_pwd, $db_name);
+    $has_eoi = mysqli_query($setup_conn, "SHOW TABLES LIKE 'eoi'");
+    $eoi_missing = $has_eoi && mysqli_num_rows($has_eoi) === 0;
+    if ($has_eoi)
+    {
+        mysqli_free_result($has_eoi);
+    }
+    mysqli_close($setup_conn);
+
+    if ($eoi_missing)
+    {
+        execute_sql_file('/sql/eoi.sql', __FILE__);
+    }
+}
+catch (mysqli_sql_exception $e)
+{
+    $db_errors[] = $e->getMessage();
+}
+
 $message = '';
 
 if (isset($_POST['action']))
 {
+    if (!isset($_POST['csrf']) || !hash_equals($csrf, (string) $_POST['csrf']))
+    {
+        header('Location: manage.php?msg=' . urlencode('ERROR: Your session expired. Please try again.'));
+        exit;
+    }
+
     $message = 'That action was not recognised.';
 
     $conn = mysqli_connect($db_host, $db_user, $db_pwd, $db_name);
@@ -90,10 +123,10 @@ if (isset($_POST['action']))
 /*For the table*/
 $data = array();
 
-$type_of_search_query = isset($_GET['type']) ? $_GET['type'] : 'all';
+$type_of_search_query = isset($_GET['type']) && is_string($_GET['type']) ? $_GET['type'] : 'all';
 
-$search_term = isset($_GET['search_term']) ? trim($_GET['search_term']) : '';
-$sort = isset($_GET['sort']) ? $_GET['sort'] : 'EOInumber';
+$search_term = isset($_GET['search_term']) && is_string($_GET['search_term']) ? trim($_GET['search_term']) : '';
+$sort = isset($_GET['sort']) && is_string($_GET['sort']) ? $_GET['sort'] : 'EOInumber';
 
 /*
 $types_of_search_query = array(
@@ -116,10 +149,10 @@ $sort_fields = array(
     'status' => 'Status'
 );
 
-if (!isset($sort_fields, $sort))
+if (!isset($sort_fields[$sort]))
 {
-    $message = 'ERROR: Invalid sort. Sorting by ' . array_key_first($sort_fields) . '.';
-    $sort = array_key_first($sort_fields);
+    $message = 'ERROR: Invalid sort. Sorting by EOI number.';
+    $sort = 'EOInumber';
 }
 
 $conn = mysqli_connect($db_host, $db_user, $db_pwd, $db_name);
@@ -199,20 +232,24 @@ else
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="Manage page for MatchFit Sports Expressions of Interest" />
+    <meta name="author" content="Sammy Alabsi (106687632), Group 7" />
     <link rel="stylesheet" href="styles/style.css">
     <title>Manage expressions of interest | MatchFit Sports</title>
 
     <style>
+    .signed-in {
+        color: #555555;
+    }
     </style>
 </head>
 
 <body>
 
     <?php require_once __DIR__ . '/header.inc'; ?>
-    <main>
+    <main id="main-content">
         <div class="container">
-            <h1>Manage expressions of interest</h1>
-            <p>Signed in as <?= h($_SESSION['user']) ?>.
+            <h1 style="margin-top: 0;">Manage expressions of interest</h1>
+            <p class="signed-in">Signed in as <?= h($_SESSION['user']) ?>.
                 <a href="logout.php">Sign out</a>
             </p>
 
@@ -295,6 +332,7 @@ else
             <section aria-labelledby="status-heading">
                 <h2 id="status-heading">Change an expression of interest's status</h2>
                 <form class="apply-form" method="post" action="manage.php">
+                    <input type="hidden" name="csrf" value="<?= h($csrf) ?>">
                     <div class="form-field">
                         <label for="eoi-number">EOI number</label>
                         <input type="text" id="eoi-number" name="EOInumber" required>
@@ -316,6 +354,7 @@ else
             <section aria-labelledby="deleting-heading">
                 <h2 id="deleting-heading">Delete by job reference</h2>
                 <form class="apply-form" method="post" action="manage.php">
+                    <input type="hidden" name="csrf" value="<?= h($csrf) ?>">
                     <div class="form-field form-field--full">
                         <label for="delete-ref">Job reference number</label>
                         <input type="text" id="delete-ref" name="job_ref" required maxlength="5" placeholder="FE204">

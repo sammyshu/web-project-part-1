@@ -7,6 +7,8 @@ $db_pwd = '';
 $db_name = 'matchfit';
 if (!isset($db_errors))
     $db_errors = array(); 
+/* User facing error (security)*/
+$db_setup_error = '';
 
 function connect_xampp(){
     
@@ -37,11 +39,12 @@ function execute_sql_file($file_path_relative, $this_file){
     $this_file = __FILE__
     $file_path_relative = /sql/jobs.sql
     */
-    global $db_errors;
+    global $db_errors, $db_setup_error;
     $conn = connect_xampp();
     if ($conn == false)
     {
-        die("connect_xammp failed."); /*I send a vague error message for security because who knows what info the exception contains*/
+        $db_setup_error = 'Couldnt connect to the XAMPP database. Have you launched MySQL in XAMPP?'; /*full error  in $db_errors for developers*/
+        return false;
     }
     $dir = dirname($this_file);
 
@@ -55,7 +58,8 @@ function execute_sql_file($file_path_relative, $this_file){
 } 
 else 
 {
-    echo '<p class="error" role="alert">' . htmlspecialchars(mysqli_error($conn), ENT_QUOTES, 'UTF-8') . '</p>';
+    $db_errors[] = mysqli_error($conn);
+    $db_setup_error = 'An SQL file was not found or could not be executed. Do you have all the .sql files in the correct directory?'; /*full error  in $db_errors for developers*/
 }
 mysqli_close($conn);
 }

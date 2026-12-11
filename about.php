@@ -2,6 +2,10 @@
 
 require_once __DIR__ . '/settings.php';
 
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
 function h($val)
 {
     /*Just helps shorten output validation*/
@@ -17,17 +21,23 @@ try {
         $db_error = 'Could not reach the database. Please check that MySQL/MariaDB is running.';
         $db_errors[] = "Database connection failed in " . __FILE__ . ": " . mysqli_connect_error();
     } else {
+        $quotes_exists = mysqli_query($conn, "SHOW TABLES LIKE 'member_quotes'");
         $contributions_exists = mysqli_query($conn, "SHOW TABLES LIKE 'contributions'");
-        if (!$contributions_exists || mysqli_num_rows($contributions_exists) === 0) {
-            mysqli_free_result($contributions_exists);
-            execute_sql_file('/sql/about.sql', __FILE__);
-
-
-        } elseif ($contributions_exists) {
+        $about_tables_missing = !$quotes_exists || mysqli_num_rows($quotes_exists) === 0 || !$contributions_exists || mysqli_num_rows($contributions_exists) === 0;
+        if ($quotes_exists) {
+            mysqli_free_result($quotes_exists);
+        }
+        if ($contributions_exists) {
             mysqli_free_result($contributions_exists);
         }
-        $result = mysqli_query($conn, 'SELECT name, student_id, role, contributions_part1, contributions_part2, quote_ar, quote_en
-                                       FROM contributions ORDER BY member_id');
+        if ($about_tables_missing) {
+            execute_sql_file('/sql/about.sql', __FILE__);
+        }
+        $result = mysqli_query($conn, 'SELECT m.student_id, m.name, c.role,
+                                              c.contributions_part1, c.contributions_part2
+                                       FROM contributions c
+                                       JOIN members m ON m.student_id = c.student_id
+                                       ORDER BY c.contribution_id');
         if ($result === false) {
             $db_error = 'Could not read the contributions table. Try importing sql/about.sql.';
             $db_errors[] = mysqli_error($conn);
@@ -36,6 +46,18 @@ try {
                 $members[] = $row;
             }
             mysqli_free_result($result);
+
+            $quote_result = mysqli_query($conn, 'SELECT student_id, lang_code, quote_text FROM member_quotes');
+            if ($quote_result) {
+                while ($quote = mysqli_fetch_assoc($quote_result)) {
+                    foreach ($members as $i => $member) {
+                        if ($member['student_id'] === $quote['student_id']) {
+                            $members[$i]['quotes'][$quote['lang_code']] = $quote['quote_text'];
+                        }
+                    }
+                }
+                mysqli_free_result($quote_result);
+            }
         }
         mysqli_close($conn);
     }
@@ -50,7 +72,7 @@ try {
     <meta charset="UTF-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
     <meta name="description" content="Meet the team behind the MatchFit website"/>
-    <meta name="author" content="Group 7"/>
+    <meta name="author" content="Sammy Alabsi (106687632), Mayassa Baloch (106242824), Group 7"/>
     <link rel="stylesheet" href="styles/style.css">
     <title>About Us | MatchFit Sports</title>
 
@@ -133,8 +155,8 @@ try {
                             <dd><strong>Part 2:</strong> <?= h($member['contributions_part2']) ?></dd>
                             <dd>
                                 <blockquote>
-                                    <p lang="ar" dir="rtl"><?= h($member['quote_ar']) ?></p>
-                                    <p>"<?= h($member['quote_en']) ?>" (English Translation)</p>
+                                    <p lang="ar" dir="rtl"><?= h(isset($member['quotes']['ar']) ? $member['quotes']['ar'] : '') ?></p>
+                                    <p>"<?= h(isset($member['quotes']['en']) ? $member['quotes']['en'] : '') ?>" (English Translation)</p>
                                 </blockquote>
                             </dd>
                         <?php endforeach; ?>
@@ -156,7 +178,7 @@ try {
                     </thead>
                     <tbody>
                         <tr>
-                            <th scope="row">Mayasa</th>
+                            <th scope="row">Mayassa Baloch</th>
                             <td>Tennis</td>
                             <td>Web Developer</td>
                             <td>Tea</td>

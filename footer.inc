@@ -1,10 +1,9 @@
         <footer>
-            <nav class = "footer">
+            <nav class = "footer" aria-label = "Footer">
                 <h2 class = "contact-us">Contact us:</h2>
-                <ul class = "contact">
+                <ul class = "contact" role = "list">
                     <li><a class = "footer-link" href="https://somting.atlassian.net/jira/software/projects/WP/boards/2">Jira</a></li>
-                    <li><a class = "footer-link" href="https://github.com/sammyshu/web-project-part-1">Github</a></li>
-                    <li><a class = "footer-link" href="https://sammyshu.github.io/web-project-part-1/">Live site</a></li>
+                    <li><a class = "footer-link" href="https://github.com/sammyshu/web-project-part-1">GitHub</a></li>
                     <li><a class = "footer-link" href="mailto:info@matchfit.com">Email</a></li>
                 </ul>
             <p class="footer-acknowledgement">
