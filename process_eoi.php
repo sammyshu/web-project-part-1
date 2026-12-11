@@ -92,57 +92,61 @@ if (!empty($dob)) {
 }
 
 if (!empty($errors)) {
-    $error_message = implode("<br>", $errors);
-    
     function h($text) {
         return htmlspecialchars((string)$text, ENT_QUOTES, 'UTF-8');
     }
     ?>
     <!DOCTYPE html>
-    <html>
+    <html lang="en">
     <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>Error - MatchFit</title>
         <link rel="stylesheet" href="styles/style.css">
     </head>
     <body>
         <main class="container">
-            <h2>Error</h2>
-            <p style="color: red;"><?php echo $error_message; ?></p>
+            <h1>Error</h1>
+            <div role="alert">
+                <ul>
+                    <?php foreach ($errors as $one_error) { echo '<li>' . h($one_error) . '</li>'; } ?>
+                </ul>
+            </div>
             <form class="apply-form" action="process_eoi.php" method="post" novalidate>
                 <div class="form-field">
-                    <label>Job reference number *</label>
-                    <input type="text" name="job_ref" value="<?php echo h($job_ref); ?>">
+                    <label for="job-ref">Job reference number *</label>
+                    <input type="text" id="job-ref" name="job_ref" value="<?php echo h($job_ref); ?>">
                 </div>
                 <div class="form-field">
-                    <label>First name *</label>
-                    <input type="text" name="first_name" value="<?php echo h($first_name); ?>">
+                    <label for="first-name">First name *</label>
+                    <input type="text" id="first-name" name="first_name" value="<?php echo h($first_name); ?>">
                 </div>
                 <div class="form-field">
-                    <label>Last name *</label>
-                    <input type="text" name="last_name" value="<?php echo h($last_name); ?>">
+                    <label for="last-name">Last name *</label>
+                    <input type="text" id="last-name" name="last_name" value="<?php echo h($last_name); ?>">
                 </div>
                 <div class="form-field">
-                    <label>Date of birth (dd/mm/yyyy) *</label>
-                    <input type="text" name="dob" value="<?php echo h($dob); ?>">
+                    <label for="dob">Date of birth (dd/mm/yyyy) *</label>
+                    <input type="text" id="dob" name="dob" value="<?php echo h($dob); ?>">
                 </div>
-                <div class="form-field form-field--full">
-                    <label>Gender *</label>
+                <fieldset class="form-field form-field--full">
+                    <legend>Gender *</legend>
                     <div class="choice-group">
                         <label><input type="radio" name="gender" value="male" <?php if($gender == 'male') echo 'checked'; ?>> Male</label>
                         <label><input type="radio" name="gender" value="female" <?php if($gender == 'female') echo 'checked'; ?>> Female</label>
                     </div>
-                </div>
+                </fieldset>
                 <div class="form-field form-field--full">
-                    <label>Street address *</label>
-                    <input type="text" name="street" value="<?php echo h($street); ?>">
+                    <label for="street">Street address *</label>
+                    <input type="text" id="street" name="street" value="<?php echo h($street); ?>">
                 </div>
                 <div class="form-field">
-                    <label>Suburb or town *</label>
-                    <input type="text" name="suburb" value="<?php echo h($suburb); ?>">
+                    <label for="suburb">Suburb or town *</label>
+                    <input type="text" id="suburb" name="suburb" value="<?php echo h($suburb); ?>">
                 </div>
                 <div class="form-field">
-                    <label>State *</label>
-                    <select name="state">
+                    <label for="state">State *</label>
+                    <select id="state" name="state">
                         <option value="">Select a state</option>
                         <?php
                         $states = ['VIC', 'NSW', 'QLD', 'NT', 'WA', 'SA', 'TAS', 'ACT'];
@@ -154,19 +158,19 @@ if (!empty($errors)) {
                     </select>
                 </div>
                 <div class="form-field">
-                    <label>Postcode *</label>
-                    <input type="text" name="postcode" value="<?php echo h($postcode); ?>">
+                    <label for="postcode">Postcode *</label>
+                    <input type="text" id="postcode" name="postcode" value="<?php echo h($postcode); ?>">
                 </div>
                 <div class="form-field">
-                    <label>Email address *</label>
-                    <input type="text" name="email" value="<?php echo h($email); ?>">
+                    <label for="email">Email address *</label>
+                    <input type="text" id="email" name="email" value="<?php echo h($email); ?>">
                 </div>
                 <div class="form-field">
-                    <label>Phone number *</label>
-                    <input type="text" name="phone" value="<?php echo h($phone); ?>">
+                    <label for="phone">Phone number *</label>
+                    <input type="text" id="phone" name="phone" value="<?php echo h($phone); ?>">
                 </div>
-                <div class="form-field form-field--full">
-                    <label>Skills *</label>
+                <fieldset class="form-field form-field--full">
+                    <legend>Skills *</legend>
                     <div class="choice-group">
                         <?php
                         $skill_opts = [
@@ -183,10 +187,10 @@ if (!empty($errors)) {
                         }
                         ?>
                     </div>
-                </div>
+                </fieldset>
                 <div class="form-field form-field--full">
-                    <label>Other skills or experience (optional)</label>
-                    <textarea name="other_skills" rows="4"><?php echo h($other_skills); ?></textarea>
+                    <label for="other-skills">Other skills or experience (optional)</label>
+                    <textarea id="other-skills" name="other_skills" rows="4"><?php echo h($other_skills); ?></textarea>
                 </div>
                 <div class="form-actions">
                     <button type="submit" class="btn btn-primary">Submit application</button>
@@ -235,7 +239,7 @@ if ($stmt) {
         $safe_eoi = htmlspecialchars($eoi_number, ENT_QUOTES, 'UTF-8');
         ?>
         <!DOCTYPE html>
-        <html>
+        <html lang="en">
         <head>
             <title>Success</title>
             <link rel="stylesheet" href="styles/style.css">

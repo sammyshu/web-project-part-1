@@ -472,7 +472,6 @@ aside#jobs-aside li {
                     <?= render_job_list($row['preferable_requirements']) ?>
                   </ul>
 
-                 /* Prefills the job reference from the jobs page Apply button to avoid the adjacent redundant links accessibility alerts */
                   <p><a class="button" href="apply.php?ref=<?= urlencode($row['job_reference']) ?>">Apply for <?= h($row['job_reference']) ?></a></p>
                 </article>
               <?php endforeach; ?>

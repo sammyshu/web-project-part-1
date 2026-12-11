@@ -16,6 +16,27 @@ function h($val)
     return htmlspecialchars($val, ENT_QUOTES, 'UTF-8');
 }
 
+try
+{
+    $setup_conn = mysqli_connect($db_host, $db_user, $db_pwd, $db_name);
+    $has_eoi = mysqli_query($setup_conn, "SHOW TABLES LIKE 'eoi'");
+    $eoi_missing = $has_eoi && mysqli_num_rows($has_eoi) === 0;
+    if ($has_eoi)
+    {
+        mysqli_free_result($has_eoi);
+    }
+    mysqli_close($setup_conn);
+
+    if ($eoi_missing)
+    {
+        execute_sql_file('/sql/eoi.sql', __FILE__);
+    }
+}
+catch (mysqli_sql_exception $e)
+{
+    $db_errors[] = $e->getMessage();
+}
+
 $message = '';
 
 if (isset($_POST['action']))
