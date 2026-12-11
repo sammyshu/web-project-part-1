@@ -11,6 +11,17 @@ if (!$conn) {
     die("A system error occurred. Please try again later.");
 }
 
+$has_jobs = mysqli_query($conn, "SHOW TABLES LIKE 'jobs'");
+$jobs_missing = $has_jobs && mysqli_num_rows($has_jobs) === 0;
+if ($has_jobs) {
+    mysqli_free_result($has_jobs);
+}
+if ($jobs_missing) {
+    mysqli_close($conn);
+    execute_sql_file('/sql/jobs.sql', __FILE__);
+    $conn = mysqli_connect($db_host, $db_user, $db_pwd, $db_name);
+}
+
 $job_ref      = $_POST['job_ref'] ?? '';
 $first_name   = $_POST['first_name'] ?? '';
 $last_name    = $_POST['last_name'] ?? '';
@@ -49,6 +60,10 @@ if (!empty($skills_array)) {
 
 $errors = [];
 
+$valid_states  = ['VIC', 'NSW', 'QLD', 'NT', 'WA', 'SA', 'TAS', 'ACT'];
+$valid_genders = ['male', 'female'];
+$valid_skills  = ['html-css', 'javascript', 'ui-design', 'database', 'content', 'project-management'];
+
 if (empty($job_ref)) $errors[] = "Job reference is required.";
 if (empty($first_name)) $errors[] = "First name is required.";
 if (empty($last_name)) $errors[] = "Last name is required.";
@@ -81,11 +96,40 @@ if (!empty($phone) && !preg_match("/^[0-9]{8,12}$/", $phone)) {
     $errors[] = "Phone must be 8 to 12 digits.";
 }
 
+if (!empty($state) && !in_array($state, $valid_states, true)) {
+    $errors[] = "State must be one of VIC, NSW, QLD, NT, WA, SA, TAS or ACT.";
+}
+if (!empty($gender) && !in_array($gender, $valid_genders, true)) {
+    $errors[] = "Gender must be male or female.";
+}
+foreach ($skills_array as $posted_skill) {
+    if (!in_array(stripslashes(trim($posted_skill)), $valid_skills, true)) {
+        $errors[] = "One of the selected skills is not a valid option.";
+        break;
+    }
+}
+
+if (!empty($job_ref) && preg_match("/^[A-Za-z0-9]{5}$/", $job_ref)) {
+    $ref_stmt = mysqli_prepare($conn, 'SELECT 1 FROM jobs WHERE job_reference = ?');
+    if ($ref_stmt) {
+        mysqli_stmt_bind_param($ref_stmt, 's', $job_ref);
+        mysqli_stmt_execute($ref_stmt);
+        mysqli_stmt_store_result($ref_stmt);
+        if (mysqli_stmt_num_rows($ref_stmt) === 0) {
+            $errors[] = "That job reference does not match a current vacancy.";
+        }
+        mysqli_stmt_close($ref_stmt);
+    }
+}
+
 $dob_for_mysql = "";
 if (!empty($dob)) {
     $date_parts = explode("/", $dob);
     if (count($date_parts) == 3 && checkdate((int)$date_parts[1], (int)$date_parts[0], (int)$date_parts[2])) {
         $dob_for_mysql = $date_parts[2] . "-" . $date_parts[1] . "-" . $date_parts[0];
+        if ($dob_for_mysql > date('Y-m-d')) {
+            $errors[] = "Date of birth cannot be in the future.";
+        }
     } else {
         $errors[] = "Date of birth must be a valid dd/mm/yyyy date.";
     }
@@ -105,7 +149,8 @@ if (!empty($errors)) {
         <link rel="stylesheet" href="styles/style.css">
     </head>
     <body>
-        <main class="container">
+        <?php include __DIR__ . '/header.inc'; ?>
+        <main id="main-content" class="container">
             <h1>Error</h1>
             <div role="alert">
                 <ul>
@@ -197,6 +242,7 @@ if (!empty($errors)) {
                 </div>
             </form>
         </main>
+        <?php include __DIR__ . '/footer.inc'; ?>
     </body>
     </html>
     <?php

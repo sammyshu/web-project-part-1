@@ -40,7 +40,7 @@ VALUES
     '106242824',
     'Apply page and EOI submission',
     'Built and styled the Apply page (apply.html), focusing on form layout, accessibility, and responsive design.',
-    'Built apply.php and process_eoi.php, sql/apply.sql to take the form, and validate and insert into sql/apply.sql.'
+    'Built apply.php and process_eoi.php, sql/eoi.sql to take the form, and validate and insert into sql/eoi.sql.'
 ),
 (
     '106687632',

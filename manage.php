@@ -10,6 +10,12 @@ if (!isset($_SESSION['login']) || $_SESSION['login'] != 'manager' || $_SESSION['
     exit;
 }
 
+if (empty($_SESSION['csrf']))
+{
+    $_SESSION['csrf'] = bin2hex(random_bytes(32));
+}
+$csrf = $_SESSION['csrf'];
+
 function h($val)
 {
     /*Just helps shorten output validation*/
@@ -41,6 +47,12 @@ $message = '';
 
 if (isset($_POST['action']))
 {
+    if (!isset($_POST['csrf']) || !hash_equals($csrf, (string) $_POST['csrf']))
+    {
+        header('Location: manage.php?msg=' . urlencode('ERROR: Your session expired. Please try again.'));
+        exit;
+    }
+
     $message = 'That action was not recognised.';
 
     $conn = mysqli_connect($db_host, $db_user, $db_pwd, $db_name);
@@ -111,10 +123,10 @@ if (isset($_POST['action']))
 /*For the table*/
 $data = array();
 
-$type_of_search_query = isset($_GET['type']) ? $_GET['type'] : 'all';
+$type_of_search_query = isset($_GET['type']) && is_string($_GET['type']) ? $_GET['type'] : 'all';
 
-$search_term = isset($_GET['search_term']) ? trim($_GET['search_term']) : '';
-$sort = isset($_GET['sort']) ? $_GET['sort'] : 'EOInumber';
+$search_term = isset($_GET['search_term']) && is_string($_GET['search_term']) ? trim($_GET['search_term']) : '';
+$sort = isset($_GET['sort']) && is_string($_GET['sort']) ? $_GET['sort'] : 'EOInumber';
 
 /*
 $types_of_search_query = array(
@@ -137,10 +149,10 @@ $sort_fields = array(
     'status' => 'Status'
 );
 
-if (!isset($sort_fields, $sort))
+if (!isset($sort_fields[$sort]))
 {
-    $message = 'ERROR: Invalid sort. Sorting by ' . array_key_first($sort_fields) . '.';
-    $sort = array_key_first($sort_fields);
+    $message = 'ERROR: Invalid sort. Sorting by EOI number.';
+    $sort = 'EOInumber';
 }
 
 $conn = mysqli_connect($db_host, $db_user, $db_pwd, $db_name);
@@ -320,6 +332,7 @@ else
             <section aria-labelledby="status-heading">
                 <h2 id="status-heading">Change an expression of interest's status</h2>
                 <form class="apply-form" method="post" action="manage.php">
+                    <input type="hidden" name="csrf" value="<?= h($csrf) ?>">
                     <div class="form-field">
                         <label for="eoi-number">EOI number</label>
                         <input type="text" id="eoi-number" name="EOInumber" required>
@@ -341,6 +354,7 @@ else
             <section aria-labelledby="deleting-heading">
                 <h2 id="deleting-heading">Delete by job reference</h2>
                 <form class="apply-form" method="post" action="manage.php">
+                    <input type="hidden" name="csrf" value="<?= h($csrf) ?>">
                     <div class="form-field form-field--full">
                         <label for="delete-ref">Job reference number</label>
                         <input type="text" id="delete-ref" name="job_ref" required maxlength="5" placeholder="FE204">

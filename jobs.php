@@ -250,7 +250,7 @@ article.job li {
 }
 
 .ref-number {
-    /* Darkened from #ff6b35, which was 2.83:1 on white */
+    /* Darkened from #ff6b35 for better accessibility */
     color: #C2410C;
     font-weight: bold;
     font-size: 20px;
