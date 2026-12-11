@@ -30,7 +30,7 @@ CREATE TABLE member_quotes (
 INSERT INTO members (student_id, name) VALUES
 ('106242824', 'Mayassa Baloch'),
 ('106687632', 'Sammy Alabsi'),
-('106218139', 'Ziad'),
+('106218139', 'Ziad Tarek'),
 ('106197830', 'Adam Sadfi');
 
 INSERT INTO contributions
@@ -51,8 +51,8 @@ VALUES
 (
     '106218139',
     'About page',
-    '',
-    ''
+    'Was assigned to build the about page.',
+    'Was assigned to build about.php and have it dynamically load from about.sql.'
 ),
 (
     '106197830',
